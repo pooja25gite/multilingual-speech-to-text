@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Speech to Text — Procucev AI</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════ HEADER ═══════════════════════════════ -->
+<header class="header">
+    <div class="header-inner">
+        <div class="logo">
+            <span class="logo-icon">🎙️</span>
+            <span class="logo-text">SpeechScribe</span>
+        </div>
+        <nav class="tabs">
+            <button class="tab active" data-tab="transcribe">Live Transcribe</button>
+            <button class="tab"        data-tab="history">History</button>
+            <button class="tab"        data-tab="dashboard">Dashboard</button>
+        </nav>
+    </div>
+</header>
+
+<!-- ═════════════════════════ TRANSCRIBE TAB ═════════════════════════════ -->
+<main>
+
+<section class="tab-content active" id="tab-transcribe">
+    <div class="container">
+
+        <!-- Controls Bar -->
+        <div class="controls-card">
+            <div class="controls-row">
+                <div class="field-group">
+                    <label for="language">Language</label>
+                    <select id="language">
+                        <option value="hi-IN" selected>Hindi + English (hi-IN)</option>
+                        <option value="en-IN">English India (en-IN)</option>
+                        <option value="en-US">English US (en-US)</option>
+                        <option value="hi">Hindi only (hi)</option>
+                        <option value="ta-IN">Tamil (ta-IN)</option>
+                        <option value="te-IN">Telugu (te-IN)</option>
+                        <option value="mr-IN">Marathi (mr-IN)</option>
+                        <option value="bn-IN">Bengali (bn-IN)</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label for="title">Session Title</label>
+                    <input type="text" id="title" placeholder="e.g. Meeting notes…" />
+                </div>
+
+                <div class="mode-toggle">
+                    <label>
+                        <input type="checkbox" id="geminiMode" />
+                        <span>Use Gemini AI</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button id="btnStart" class="btn btn-primary">▶ Start Recording</button>
+                <button id="btnStop"  class="btn btn-danger"   disabled>■ Stop</button>
+                <button id="btnSave"  class="btn btn-success"  disabled>💾 Save</button>
+                <button id="btnClear" class="btn btn-ghost">🗑 Clear</button>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar" id="statusBar">
+            <span class="status-dot idle" id="statusDot"></span>
+            <span id="statusText">Click "Start Recording" to begin</span>
+            <span class="timer" id="timer">00:00</span>
+        </div>
+
+        <!-- Live Transcript Box -->
+        <div class="transcript-wrapper">
+            <div class="transcript-label">Live Transcript</div>
+            <div class="transcript-box" id="transcriptBox">
+                <span class="placeholder">Your speech will appear here in real-time…<br/>
+                You can speak in Hindi, English, or mix both!</span>
+            </div>
+            <!-- Interim (grey) text shown while speaking -->
+            <div class="interim-box" id="interimBox"></div>
+        </div>
+
+        <!-- Gemini Upload (shown when Gemini mode is on) -->
+        <div class="gemini-panel" id="geminiPanel" style="display:none">
+            <p>🤖 Gemini mode: audio is recorded and sent to Gemini API after you stop. Best for Hinglish accuracy.</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- ═════════════════════════ HISTORY TAB ════════════════════════════════ -->
+<section class="tab-content" id="tab-history">
+    <div class="container">
+
+        <div class="history-header">
+            <h2>Transcription History</h2>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="🔍  Search transcriptions…" />
+                <button class="btn btn-ghost" id="btnSearch">Search</button>
+            </div>
+        </div>
+
+        <div class="history-list" id="historyList">
+            <div class="loading">Loading…</div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ═════════════════════════ DASHBOARD TAB ══════════════════════════════ -->
+<section class="tab-content" id="tab-dashboard">
+    <div class="container">
+        <h2>Dashboard</h2>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-num" id="statTotal">—</div>
+                <div class="stat-label">Total Transcriptions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="statToday">—</div>
+                <div class="stat-label">Recorded Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="statWords">—</div>
+                <div class="stat-label">Total Words</div>
+            </div>
+        </div>
+
+        <div class="lang-breakdown" id="langBreakdown"></div>
+
+    </div>
+</section>
+
+</main>
+
+<!-- ═══════════════════════ EDIT MODAL ═══════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay" style="display:none">
+    <div class="modal">
+        <h3>Edit Transcription</h3>
+        <input type="hidden" id="editId" />
+        <div class="field-group">
+            <label>Title</label>
+            <input type="text" id="editTitle" />
+        </div>
+        <div class="field-group">
+            <label>Content</label>
+            <textarea id="editContent" rows="6"></textarea>
+        </div>
+        <div class="modal-btns">
+            <button class="btn btn-success" id="btnSaveEdit">Save Changes</button>
+            <button class="btn btn-ghost"   id="btnCancelEdit">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════ TOAST NOTIFICATION ═══════════════════════════ -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
